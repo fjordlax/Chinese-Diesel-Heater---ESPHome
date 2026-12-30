@@ -383,6 +383,7 @@ void HeaterUart::send_pending_command_() {
 
 void HeaterUart::loop() {
   static const int DATA_LENGTH = 48;
+  static const int ACTUAL_TEMP_INDEX = 3;
   static const int SET_TEMP_INDEX = 4;
   static const int HEATER_STATE_INDEX = 26;
   static const int ACTIVE_ERROR_INDEX = 27;
@@ -488,6 +489,7 @@ void HeaterUart::loop() {
       controller_frame_[i] = data_[i];
     controller_frame_valid_ = true;
 
+    current_temp_ = data_[ACTUAL_TEMP_INDEX];
     set_temp_val_ = data_[SET_TEMP_INDEX];
     const int received_state = data_[HEATER_STATE_INDEX];
     // Some heaters briefly emit undocumented state 0x10 while starting. Keep
@@ -515,6 +517,9 @@ void HeaterUart::loop() {
 }
 
 void HeaterUart::update() {
+  if (current_temp_sensor_ != nullptr && current_temp_ >= -40 && current_temp_ <= 50)
+    current_temp_sensor_->publish_state(current_temp_);
+
   if (set_temp_val_ >= 8 && set_temp_val_ <= 35)
     set_temp_->publish_state(set_temp_val_);
   if (duty_cycle_val_ >= 0 && duty_cycle_val_ <= 100)
@@ -522,7 +527,7 @@ void HeaterUart::update() {
   if (duty_control_ != nullptr && !duty_target_active_ &&
       duty_stable_value_ >= 8 && duty_stable_value_ <= 35)
     duty_control_->publish_state(duty_stable_value_);
-  if ((pump_freq_val_ * 0.1f > 1.2f && pump_freq_val_ * 0.1f < 5.5f) || pump_freq_val_ == 0)
+  if ((pump_freq_val_ * 0.1f > 1.2f && pump_freq_val_ * 0.1f <= 5.5f) || pump_freq_val_ == 0)
     pump_freq_->publish_state(pump_freq_val_ * 0.1f);
   if ((fan_speed_val_ >= 1000 && fan_speed_val_ <= 8000) || fan_speed_val_ == 0)
     fan_speed_->publish_state(fan_speed_val_);
