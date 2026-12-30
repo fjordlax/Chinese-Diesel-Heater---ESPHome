@@ -42,6 +42,7 @@ class HeaterUart : public PollingComponent, public uart::UARTDevice {
   void request_off();
   void request_duty(float value);
   void set_dump_packets(bool dump_packets) { dump_packets_ = dump_packets; }
+  void set_current_temp_sensor(sensor::Sensor *current_temp) { current_temp_sensor_ = current_temp; }
   void set_state_text_sensor(text_sensor::TextSensor *state_text) { state_text_ = state_text; }
   void set_error_text_sensor(text_sensor::TextSensor *error_text) { error_text_ = error_text; }
   void set_duty_control(HeaterDutyNumber *duty_control,
@@ -60,6 +61,7 @@ class HeaterUart : public PollingComponent, public uart::UARTDevice {
   void publish_discrete_telemetry_();
 
   sensor::Sensor *set_temp_;
+  sensor::Sensor *current_temp_sensor_{nullptr};
   sensor::Sensor *heater_state_int_;
   sensor::Sensor *heater_error_int_;
   sensor::Sensor *on_off_;
