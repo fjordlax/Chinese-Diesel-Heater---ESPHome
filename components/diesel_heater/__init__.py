@@ -16,6 +16,7 @@ HeaterDutyNumber = heater_uart_ns.class_("HeaterDutyNumber", number.Number)
 # Define config keys
 CONF_UART_ID = "uart_id"
 CONF_SET_TEMPERATURE = "set_temperature"
+CONF_CURRENT_TEMPERATURE = "current_temperature"
 CONF_STATE = "state"
 CONF_ERROR = "error"
 CONF_STATE_TEXT = "state_text"
@@ -50,6 +51,7 @@ CONFIG_SCHEMA = cv.All(
         cv.Required(CONF_SET_TEMPERATURE): cv.use_id(sensor.Sensor),
         cv.Required(CONF_STATE): cv.use_id(sensor.Sensor),
         cv.Required(CONF_ERROR): cv.use_id(sensor.Sensor),
+        cv.Optional(CONF_CURRENT_TEMPERATURE): cv.use_id(sensor.Sensor),
         cv.Optional(CONF_STATE_TEXT): cv.use_id(text_sensor.TextSensor),
         cv.Optional(CONF_ERROR_TEXT): cv.use_id(text_sensor.TextSensor),
         cv.Required(CONF_ON_OFF): cv.use_id(sensor.Sensor),
@@ -92,6 +94,9 @@ async def to_code(config):
     await uart.register_uart_device(var, config)
     cg.add(var.set_dump_packets(config[CONF_DUMP_PACKETS]))
 
+    if CONF_CURRENT_TEMPERATURE in config:
+        current_temp = await cg.get_variable(config[CONF_CURRENT_TEMPERATURE])
+        cg.add(var.set_current_temp_sensor(current_temp))
     if CONF_STATE_TEXT in config:
         state_text = await cg.get_variable(config[CONF_STATE_TEXT])
         cg.add(var.set_state_text_sensor(state_text))
