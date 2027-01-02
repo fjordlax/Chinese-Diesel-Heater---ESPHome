@@ -387,7 +387,7 @@ void HeaterUart::loop() {
   static const int SET_TEMP_INDEX = 4;
   static const int HEATER_STATE_INDEX = 26;
   static const int ACTIVE_ERROR_INDEX = 27;
-  static const int HEATER_ERROR_INDEX = 41;
+  static const int HEATER_ERROR_INDEX = 27;  // heater frame byte 3 (was 41 = byte 17, always 0 in thermostat mode)
   static const int PUMP_FREQ_INDEX = 40;
   static const int FAN_SPEED_HIGH_INDEX = 30;
   static const int FAN_SPEED_LOW_INDEX = 31;
